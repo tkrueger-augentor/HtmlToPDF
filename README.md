@@ -55,3 +55,7 @@ eigenstaendiges Binary ohne diese Abhaengigkeiten ist damit nicht gemeint.
   etc.), es wird kein "Lesemodus" angewendet.
 - Bei doppelten Titeln wird automatisch " (2)", " (3)" usw. angehaengt.
 - Ungueltige Dateinamenzeichen im Titel werden durch `_` ersetzt.
+- Fuer jede URL wird ein frisches, temporaeres Browserprofil (Incognito,
+  eigener `--user-data-dir` in einem temp-Ordner) verwendet und danach wieder
+  geloescht. Es bleiben keine Cookies, kein Verlauf und kein Cache im
+  Standard-Browserprofil zurueck.

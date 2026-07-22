@@ -71,10 +71,28 @@ foreach ($url in $urls) {
     Write-Host "[$index/$total] $url"
 
     $domFile = New-TemporaryFile
+    $profileDir = Join-Path $env:TEMP ("UrlsToPdf_" + [guid]::NewGuid().ToString())
+    New-Item -ItemType Directory -Path $profileDir -Force | Out-Null
+
+    # Frisches, temporaeres Profil pro URL - es wird nichts dauerhaft gespeichert
+    # (Verlauf, Cookies, Cache landen nur in $profileDir und werden danach geloescht).
+    $commonArgs = @(
+        "--headless=new",
+        "--disable-gpu",
+        "--no-sandbox",
+        "--incognito",
+        "--no-first-run",
+        "--disable-sync",
+        "--disable-extensions",
+        "--disable-default-apps",
+        "--disable-background-networking",
+        "--disable-client-side-phishing-detection",
+        "--user-data-dir=$profileDir",
+        "--virtual-time-budget=$VirtualTimeBudgetMs"
+    )
 
     try {
-        & $browser --headless=new --disable-gpu --no-sandbox `
-            --virtual-time-budget=$VirtualTimeBudgetMs --dump-dom $url 2>$null |
+        & $browser @commonArgs --dump-dom $url 2>$null |
             Out-File -FilePath $domFile -Encoding utf8
 
         $title = $null
@@ -89,9 +107,7 @@ foreach ($url in $urls) {
         $safeName = Get-SafeFileName -Name $title
         $finalPath = Get-UniquePath -Dir $OutputDir -BaseName $safeName -Ext "pdf"
 
-        & $browser --headless=new --disable-gpu --no-sandbox `
-            --virtual-time-budget=$VirtualTimeBudgetMs --print-to-pdf="$finalPath" `
-            --print-to-pdf-no-header $url 2>$null | Out-Null
+        & $browser @commonArgs --print-to-pdf="$finalPath" --print-to-pdf-no-header $url 2>$null | Out-Null
 
         if (Test-Path $finalPath) {
             Write-Host "  -> $finalPath"
@@ -104,6 +120,7 @@ foreach ($url in $urls) {
     }
     finally {
         Remove-Item $domFile -ErrorAction SilentlyContinue
+        Remove-Item $profileDir -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
 
