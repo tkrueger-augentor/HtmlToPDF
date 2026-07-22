@@ -34,6 +34,21 @@ PDFs entspricht dem `<title>` der jeweiligen Seite.
 - `-VirtualTimeBudgetMs`: Wartezeit in Millisekunden, damit JavaScript-lastige
   Seiten vollstaendig laden koennen (bei langsamen Seiten erhoehen)
 
+## Als EXE nutzen
+
+Falls du das Skript ohne sichtbares PowerShell-Fenster per Doppelklick starten
+willst, kannst du es mit dem Modul `ps2exe` in eine `.exe` verpacken:
+
+```powershell
+.\Build-Exe.ps1
+```
+
+Das erzeugt `UrlsToPdf.exe` im selben Ordner. Die Parameter funktionieren wie
+gewohnt, z. B. `.\UrlsToPdf.exe -OutputDir "ausgabe"`. Wichtig: Die EXE ist nur
+ein Wrapper - sie benoetigt weiterhin die in Windows enthaltene
+PowerShell-Engine sowie Edge/Chrome auf dem Zielrechner; ein komplett
+eigenstaendiges Binary ohne diese Abhaengigkeiten ist damit nicht gemeint.
+
 ## Hinweise
 
 - Das PDF entspricht dem Original-Layout der Seite (inkl. Navigation, Werbung
